@@ -47,8 +47,8 @@ customElements.define('practice-lab',PracticeLab);
   .answer-options .verdict{margin-left:auto;font-size:16px}
   .answer-options .correct{background:#000;color:#fff}
   .answer-options .correct .answer-letter{color:#fff}
-  .answer-options .incorrect{border-style:dashed;text-decoration:line-through}
-  .answer-options .incorrect .verdict{text-decoration:none;display:inline-block}
+  .answer-options .incorrect{border-style:dashed}
+  .answer-options .incorrect>span:nth-child(2){text-decoration:line-through}
   .answer-options button:disabled:not(.correct,.incorrect){border-color:var(--quiet);color:var(--muted)}
   .feedback{font-size:20px;line-height:1.45}
   .feedback:not(:empty){margin-bottom:22px;padding-left:16px;border-left:10px solid var(--yellow)}

@@ -1,8 +1,8 @@
 /* Geometry Lab. Flat colour on white: red, blue, yellow and black each stand for one thing (src/lib/notation.mjs). */
 @font-face{font-family:Jost;src:url(/fonts/jost-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Jost;src:url(/fonts/jost-math-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+3C0,U+221A,U+2080-2089,U+2153,U+2154,U+2074,U+207F,U+2248,U+2264,U+2265,U+394,U+221E}
+@font-face{font-family:Jost;src:url(/fonts/jost-math-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+3C0,U+2080-2089,U+2153,U+2154,U+2074,U+207F,U+2248,U+2264,U+2265,U+394,U+221E}
 @font-face{font-family:Jost;src:url(/fonts/geometry-greek.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+3B1,U+3B2,U+3B8,U+2192,U+2032,U+2033,U+2113}
-/* Arial with the proportions of Jost, so nothing moves when the font arrives. */
+/* Arial with the proportions of Jost, so nothing moves when the font arrives. It also draws the root sign, which in Jost looks like an integral. */
 @font-face{font-family:'Jost fallback';src:local('Arial'),local('Liberation Sans');size-adjust:96.08%;ascent-override:111.36%;descent-override:39.03%;line-gap-override:0%}
 
 :root{
@@ -77,6 +77,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:4px solid #fff
 .named{white-space:nowrap}.named .glyph{margin-right:.22em}
 .picture{display:flex;flex-wrap:wrap;align-items:center;gap:.28em .34em;font-weight:500;line-height:1}
 .picture .glyph{vertical-align:0}
+.picture>span{white-space:nowrap}
 .picture>.glyph{align-self:end}
 .picture:has(.over)>.glyph{align-self:center}
 .over{display:inline-grid;justify-items:center;gap:.16em}
@@ -112,7 +113,7 @@ main>.flow{display:contents}
 main>.full{grid-column:full}
 main>script,main>style{display:none}
 circle-lab,triangle-lab,shape-lab,exploration-lab,composite-lab,net-lab,practice-lab,worksheet-lab,tool-catalog{display:block}
-.plate{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 var(--gap);margin-top:var(--section);align-items:start}
+.plate{display:grid;grid-template:max-content / minmax(0,4fr) minmax(0,8fr);gap:0 var(--gap);margin-top:var(--section);align-items:start}
 .plate>:not(h2,.plate-head){grid-column:2}
 .plate>h2,.plate>.plate-head{grid-column:1;grid-row:1/span 9}
 .plate>:not(h2,.plate-head)+*{margin-top:20px}
@@ -156,6 +157,7 @@ circle-lab,triangle-lab,shape-lab,exploration-lab,composite-lab,net-lab,practice
 .stage-note{margin-top:10px;font-size:16px;line-height:1.4;color:var(--muted)}
 .panel>*+*{margin-top:16px}
 .panel .full-width{width:100%}
+.panel .choices button{padding-inline:9px}
 .results{border-top:4px solid #000}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid var(--quiet);line-height:1.25}
 .row>span{display:inline-flex;align-items:center;gap:10px}
@@ -186,9 +188,9 @@ thead th{padding-top:0;border-bottom:4px solid #000;vertical-align:bottom}
 .figures>*{margin:0;max-width:none;min-width:0}
 .figures a{display:block;text-decoration:none}
 .figures .figure{width:100%;height:auto;max-width:300px}
-.figures h3{margin-top:16px;font-size:23px}
+.figures h2,.figures h3{margin-top:16px;font-size:23px;line-height:1.25}
 .figures p{margin-top:4px;font-size:17px;line-height:1.4}
-.figures a:hover h3,.figures a:hover .figure-name{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.18em}
+.figures a:hover h2,.figures a:hover h3,.figures a:hover .figure-name{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.18em}
 .links{display:flex;flex-wrap:wrap;gap:2px 28px;margin:0;padding:0;list-style:none}
 .links li{margin:0}
 .links a{display:inline-flex;align-items:center;min-height:40px;font-weight:500}
@@ -222,11 +224,12 @@ thead th{padding-top:0;border-bottom:4px solid #000;vertical-align:bottom}
 @media(max-width:820px){
   .plate{grid-template-columns:minmax(0,1fr)}
   .plate>:not(h2,.plate-head),.plate>h2,.plate>.plate-head{grid-column:1;grid-row:auto}
+  .plate>h2+*,.plate>.plate-head+*{margin-top:18px}
   .plate-head p{max-width:62ch}
   .pair{grid-template-columns:minmax(0,1fr)}
   .workbench{grid-template-columns:minmax(0,1fr)}
   .stage>svg{height:auto;max-height:78vh}
-  circle-lab .stage,exploration-lab .stage{--names:1.3}
+  exploration-lab .stage{--names:1.3}
   .figures{grid-template-columns:repeat(2,minmax(0,1fr))}
   .footer-key{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -237,10 +240,10 @@ thead th{padding-top:0;border-bottom:4px solid #000;vertical-align:bottom}
   .modes.choices{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--gutter));padding-inline:var(--gutter);scrollbar-width:none}
   .modes.choices button{flex:none}
   .figures{column-gap:24px}
-  .figures h3{font-size:20px}
+  .figures h2,.figures h3{font-size:20px}
   .figures p{font-size:16px}
   .field{grid-template-columns:minmax(0,1fr) 124px}
-  circle-lab .stage{--names:1.35}exploration-lab .stage{--names:1.5}
+  circle-lab .stage{--names:1.2}exploration-lab .stage{--names:1.5}
   .for-teachers>span{padding:6px 0;line-height:1.7}.for-teachers>span a{display:inline;min-height:0}
 }
 @media(prefers-reduced-motion:no-preference){.faq summary::before{transition:transform .15s}}
@@ -285,8 +288,9 @@ thead th{padding-top:0;border-bottom:4px solid #000;vertical-align:bottom}
   .print-only{display:block}
   .plate{display:block;margin-top:10mm;break-inside:avoid}
   .workbench{display:block;margin:0}
-  circle-lab,.answer{display:none}
-  .chart img{width:180mm;max-width:none;margin:0 auto}
+  .plate>h2+*,.plate>.plate-head+*{margin-top:4mm}
+  circle-lab{display:none}
+  main .chart img{width:180mm;max-width:none;margin:4mm auto 0}
   .chart{margin-top:0}
   /* A net prints at true size: nothing around it may add width. */
   net-lab .panel>*:not(.print-sheet),.sheet-actions{display:none!important}
@@ -294,12 +298,12 @@ thead th{padding-top:0;border-bottom:4px solid #000;vertical-align:bottom}
   .net-paper{border:0}
   .net-paper svg{width:190mm;height:250mm}
   .worksheet-controls{display:none!important}
-  .worksheet-paper{margin:0;padding:0;border:0}
-  .worksheet-paper h2{font-size:18pt}
-  .worksheet-questions{gap:14px 28px;font-size:11pt}
+  worksheet-lab .worksheet-paper{margin:0;padding:0;border:0}
+  worksheet-lab .worksheet-paper h2{font-size:18pt}
+  worksheet-lab .worksheet-questions{gap:14px 28px;font-size:11pt}
   .worksheet-questions li{min-height:100px}
   .worksheet-options,.worksheet-answers li{font-size:10pt}
-  .worksheet-answers{break-before:page;margin:0;padding:0;border:0}
+  worksheet-lab .worksheet-answers{break-before:page;margin:0;padding:0;border:0}
   .worksheet{max-width:none;padding:0}
   .worksheet-head{display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px;margin:0 0 6px}
   .worksheet-head h1{font-size:16pt;letter-spacing:0}

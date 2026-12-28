@@ -25,11 +25,15 @@ export function circleFigure(a,{cx,cy,r,bar,rim=bar*.55,reach=r*3,ticks=false,na
  out+=`<path d="M${cx} ${cy}L${f(px)} ${f(py)}" stroke="${BLACK}" stroke-width="${bar}"/>`+`<circle cx="${cx}" cy="${cy}" r="${f(bar*.72)}" fill="${BLACK}"/>`+(a>0?wedge(cx,cy,r*.26,0,a):'');
  if(names){
   const s=names,label=(x,y,text,anchor)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" class="name" style="font-size:calc(${s}px*var(--names,1))">${text}</text>`;
-  if(Math.abs(cos)>.2)out+=label((cx+px)/2+(cos>0&&a<180?r*.06:0),sin>=0?cy+bar/2+s*1.05:cy-bar/2-s*.45,'cos θ','middle');
-  if(Math.abs(sin)>.2)out+=label(px+(cos>=0?-1:1)*(bar/2+s*.4),cy-(py<cy?1:-1)*Math.abs(py-cy)*.42+s*.3,'sin θ',cos>=0?'end':'start');
+  // Beyond 180° the wedge of θ reaches the side of the names, so cos θ stands between it and the red bar.
+  const wide=a>180?r*.26:0;
+  if(Math.abs(cos)*r-wide>s*2.2)out+=label((cx+Math.sign(cos)*wide+px)/2+(cos>0&&a<180?r*.06:0),sin>=0?cy+bar/2+s*1.05:cy-bar/2-s*.45,'cos θ','middle');
+  // In a narrow triangle sin θ stands outside, on the other side of the bar.
+  const side=(cos>=0?-1:1)*(Math.abs(cos)<.6&&Math.abs(cos)>.05?-1:1);
+  if(Math.abs(sin)>.2)out+=label(px+side*(bar/2+s*.4),cy-(py<cy?1:-1)*Math.abs(py-cy)*(Math.abs(cos)<.6?.42:.36)+s*.3,'sin θ',side<0?'end':'start');
   if(tan!==null&&Math.abs(tan)>.12){
    // tan θ keeps clear of the name of 30° or 330°.
-   const y=cy-Math.sign(tan)*Math.min(Math.abs(tan)*r/2,reach*.55)+s*.3,close=ticks&&Math.abs(Math.abs(y-cy)-(r+22)/2)<s*1.1;
+   const y=cy-Math.sign(tan)*Math.min(Math.abs(tan)*r/2,reach*.55)+s*.3,close=ticks&&Math.abs(Math.abs(y-cy)-(r+22)/2)<s*1.5;
    out+=label(cx+r+bar+s*(close?2.5:.5),y,'tan θ','start');
   }
  }

@@ -29,6 +29,8 @@ const SHAPES={
  half:[20,wedge(10,15,10,0,180)],
  arc:[17,`<path d="M15.5 19.5A17 17 0 0 0 1 2.5" fill="none" stroke="${BLACK}" stroke-width="3.4"/>`],
  sector:[18.5,wedge(1,19,16.8,0,65,YELLOW,line)],
+ disc:[20,`<circle cx="10" cy="10" r="9.2" fill="${YELLOW}" ${line}/>`],
+ trapezoid:[26,`<path d="M.9 19.2L6 4.6H18L25.1 19.2Z" fill="${YELLOW}" ${line}/>`],
  area:[22,`<path d="M1.4 19.2L8.5 2L20.6 19.2Z" fill="${YELLOW}" ${line} stroke-linejoin="miter"/>`],
  rectangle:[26,rect(.8,3.8,24.4,15.4,YELLOW,line)],
  cylinder:[17,`<path d="M.8 4.5V16C.8 20 16.2 20 16.2 16V4.5" fill="${YELLOW}" ${line}/><ellipse cx="8.5" cy="4.5" rx="7.7" ry="3" fill="#fff" ${line}/>`],
@@ -61,6 +63,8 @@ const LETTERS={
 // Colours the letters of a formula without changing its text. Runs such as "2ab" or "wh" colour letter by letter;
 // words (cos, area, …) are left alone. `trig` puts the matching shape in front of the name of the ratio or side.
 export function notate(text,mode){
+ // Three plain sides a, b, c take the colours of a triangle, also among the area formulas.
+ if(mode==='measures'&&/a \+ b \+ c$|s − a/.test(text))mode='lengths';
  const safe=escape(text);
  if(mode==='trig')return safe.replace(/\b(sin|sine|opposite|cos|cosine|adjacent|tan|tangent|hypotenuse)\b/gi,word=>`<span class="named">${glyph(/^(sin|opp)/i.test(word)?'sin':/^(cos|adj)/i.test(word)?'cos':/^tan/i.test(word)?'tan':'rad')}${word}</span>`);
  const map=LETTERS[mode];if(!map)return safe;
@@ -81,8 +85,9 @@ export function shapeFor(label){
  if(/angle(?!s| type)|θ/.test(key))return'theta';
  return null;
 }
-// One line of results: the label with its shape, then the value.
-export const resultRow=(label,value,shape=shapeFor(label))=>`<div class="row"><span>${shape?glyph(shape):''}${label}</span><strong>${value}</strong></div>`;
+// One line of results: the label with its shape, then the value, with a true minus sign.
+const minus=value=>String(value).replace(/(^|[\s(,=≈[>])-(?=[\d.])/g,'$1−');
+export const resultRow=(label,value,shape=shapeFor(label))=>`<div class="row"><span>${shape?glyph(shape):''}${label}</span><strong>${minus(value)}</strong></div>`;
 // A labelled number field for the calculators.
 export const fieldLabel=label=>{const shape=shapeFor(label);return`<span class="field-name">${shape?glyph(shape):''}${label}</span>`};
 // sin² θ + cos² θ = 1 as squares: red and blue change size, and together they always cover the black one.

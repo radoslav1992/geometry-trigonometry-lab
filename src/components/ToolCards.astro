@@ -7,8 +7,9 @@ const tools=featured.map(href=>catalog.find(t=>t.href===href));
 ---
 <ul class="figures tools">{tools.map(t=><li><a href={t.href}><Fragment set:html={figure(t.href)}/><h3>{t.title}</h3><p>{t.description}</p></a></li>)}</ul>
 <style>
-  @media(min-width:821px){.tools>li:first-child{grid-column:span 2;grid-row:span 2}
+  .tools>li:first-child{grid-column:span 2}
   .tools>li:first-child :global(.figure){max-width:none}
-  .tools>li:first-child h3{font-size:34px;letter-spacing:-.012em}
-  .tools>li:first-child p{font-size:20px;max-width:26em}}
+  .tools>li:first-child h3{font-size:clamp(26px,2.5vw,34px);letter-spacing:-.012em}
+  .tools>li:first-child p{font-size:clamp(18px,1.5vw,20px);max-width:26em}
+  @media(min-width:821px){.tools>li:first-child{grid-row:span 2}}
 </style>
