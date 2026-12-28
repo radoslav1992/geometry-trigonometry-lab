@@ -1,4 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import {BLACK,QUIET,RED,BLUE} from '../lib/notation.mjs';
+import {bar} from '../lib/draw.mjs';
 ---
-<Layout title="Page not found" noindex ads={false}><article class="article"><div class="eyebrow">404 · Outside the diagram</div><h1>This point isn’t on our map.</h1><p>The page may have moved, or the address may contain a typo.</p><a href="/" class="primary-link">Back to the lab</a></article></Layout>
+<Layout title="Page not found" noindex ads={false}><div class="lost"><div><h1>This point isn’t on our map.</h1><p class="lead">The page may have moved, or the address may contain a typo.</p><div class="actions"><a href="/" class="button">Go to the home page</a><a href="/tools/">All tools</a></div></div>
+<svg viewBox="0 0 520 420" aria-hidden="true" set:html={bar([40,380],[400,380],BLUE,12)+bar([40,386],[40,60],RED,12)+`<circle cx="440" cy="64" r="26" fill="${BLACK}"/>`+bar([400,390],[400,60],QUIET,3)+bar([30,60],[400,60],QUIET,3)}/></div></Layout>
+<style>.lost{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap);align-items:center;padding-top:clamp(32px,6vw,88px)}h1{font-size:clamp(40px,5.6vw,76px);line-height:1.02;letter-spacing:-.022em}.lead{margin-top:20px}.actions{margin-top:28px}@media(max-width:820px){.lost{grid-template-columns:minmax(0,1fr)}}</style>

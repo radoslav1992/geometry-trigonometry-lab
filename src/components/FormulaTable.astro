@@ -1,0 +1,8 @@
+---
+// A table of formulas. The letters of every formula take the colours of the figures.
+import {notate} from '../lib/notation.mjs';
+interface Props { head: string[]; rows: string[][]; letters?: string; caption?: string }
+const {head,rows,letters,caption}=Astro.props;
+const maths=cell=>/[=√²³π]|^\(/.test(cell);
+---
+<div class="table-wrap"><table>{caption&&<caption>{caption}</caption>}<thead><tr>{head.map(h=><th scope="col">{h}</th>)}</tr></thead><tbody>{rows.map(row=><tr>{row.map((cell,i)=>i===0?<th scope="row">{cell}</th>:<td class:list={{'formula-cell':maths(cell)}} set:html={notate(cell,maths(cell)?letters:null)}/>)}</tr>)}</tbody></table></div>

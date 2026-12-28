@@ -1,0 +1,72 @@
+---
+// The opening of the home page: a unit circle as tall as the window. Its tangent line is the right edge of the page,
+// so the yellow bar (tan θ) grows along that edge while the text on the left states the same three values.
+import {glyph,trigSquares} from '../lib/notation.mjs';
+import {circleFigure,HERO} from '../lib/circle-figure.mjs';
+import {circleValues,fmt} from '../lib/math.mjs';
+const start=40,{sin,cos,tan}=circleValues(start);
+const rows=[['sin',sin],['cos',cos],['tan',tan]];
+---
+<hero-circle class="full" data-start={start}>
+  <div class="circle"><svg viewBox={HERO.view} aria-hidden="true" focusable="false"><g data-drawing set:html={circleFigure(start,HERO.options)}></g></svg><div class="handle" role="slider" tabindex="0" data-handle aria-label="Angle θ on the unit circle" aria-valuemin="0" aria-valuemax="359" aria-valuenow={start} aria-valuetext={`${start} degrees`}></div></div>
+  <slot name="title"/>
+  <div class="statement">
+    <p class="angle"><span class="mark" set:html={glyph('theta')}/><span>θ = <output data-value="angle">{start}°</output></span></p>
+    <div class="values">{rows.map(([name,value])=><p><span class="mark" set:html={glyph(name)}/><span>{name} θ =</span> <output data-value={name}>{fmt(value).replace('-','−')}</output></p>)}</div>
+    <p class="squares"><span class="picture" data-squares aria-hidden="true" set:html={trigSquares(sin,cos)}/><span>sin²θ + cos²θ = 1</span></p>
+  </div>
+  <div class="after"><slot/></div>
+</hero-circle>
+<style>
+  hero-circle{--r:min(29.5vw,calc((100vh - 100px)/2),440px);display:block;position:relative;overflow:clip;padding:clamp(20px,2.7vw,40px) 0 0 max(var(--gutter),calc((100% - var(--wide))/2));min-height:calc(2*var(--r) + 60px)}
+  /* The text runs along the circle: the box floats, and its outline is the circle itself. */
+  .circle{position:relative;float:right;width:calc(var(--r)*2.16);height:calc(var(--r)*2);margin-top:calc(-1*clamp(20px,2.7vw,40px) + 10px);shape-outside:circle(calc(var(--r)*1.12) at calc(var(--r)*1.095) var(--r))}
+  .circle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:pan-y}
+  .handle{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;cursor:grab;touch-action:none}
+  .handle:active{cursor:grabbing}
+  hero-circle :global(h1){font-size:clamp(35px,4.6vw,68px);line-height:1.03;letter-spacing:-.022em;text-wrap:wrap}
+  .statement{margin-top:clamp(20px,2.3vw,36px);font-size:clamp(27px,2.55vw,36px);font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
+  .statement p{margin:0;display:flex;align-items:center;gap:.4em}
+  .mark{flex:none;width:1.1em}
+  .values{margin-top:.35em}
+  .values p{margin-top:.3em}
+  .squares{margin-top:.75em!important}
+  .squares>span:last-child{font-size:20px}
+  .after{margin-top:clamp(22px,2vw,32px)}
+  @media(max-width:1020px){
+    hero-circle{--r:calc((100vw - 2*var(--gutter))/2.16);display:flex;flex-direction:column;padding-top:12px;min-height:0}
+    .circle{order:1;float:none;margin:22px 0 0 auto;touch-action:pan-y}
+    hero-circle :global(h1){padding-right:var(--gutter)}
+    .statement{order:2;padding-right:var(--gutter)}
+    .after{order:3;padding-right:var(--gutter)}
+  }
+</style>
+<script>
+import {circleValues,fmt,rad} from '../lib/math.mjs';
+import {circleFigure,HERO} from '../lib/circle-figure.mjs';
+import {trigSquares} from '../lib/notation.mjs';
+class HeroCircle extends HTMLElement{
+ connectedCallback(){
+  const box=this.querySelector('.circle') as HTMLElement,handle=this.querySelector('[data-handle]') as HTMLElement,drawing=this.querySelector('[data-drawing]')!;
+  const out=(name:string)=>this.querySelector(`[data-value=${name}]`)!,show=(n:number|null)=>n===null?'undefined':fmt(n).replace('-','−');
+  const {cx,cy,r}=HERO.options,[,,w,h]=HERO.view.split(' ').map(Number);let angle=Number(this.dataset.start);
+  const render=()=>{
+   const {sin,cos,tan}=circleValues(angle);drawing.innerHTML=circleFigure(angle,HERO.options);
+   handle.style.left=`${(cx+r*Math.cos(rad(angle)))/w*100}%`;handle.style.top=`${(cy-r*Math.sin(rad(angle)))/h*100}%`;
+   out('angle').textContent=`${angle}°`;out('sin').textContent=show(sin);out('cos').textContent=show(cos);out('tan').textContent=show(tan);
+   this.querySelector('[data-squares]')!.innerHTML=trigSquares(sin,cos);
+   handle.setAttribute('aria-valuenow',String(angle));handle.setAttribute('aria-valuetext',`${angle} degrees: sine ${show(sin)}, cosine ${show(cos)}, tangent ${show(tan)}`);
+  };
+  const set=(a:number)=>{const next=(Math.round(a)%360+360)%360;if(next!==angle){angle=next;render()}};
+  const point=(e:PointerEvent)=>{const b=box.getBoundingClientRect();set(Math.atan2(b.top+b.height*cy/h-e.clientY,e.clientX-b.left-b.width*cx/w)*180/Math.PI)};
+  let dragging=false;
+  handle.addEventListener('pointerdown',e=>{dragging=true;handle.setPointerCapture(e.pointerId)});
+  handle.addEventListener('pointermove',e=>{if(dragging)point(e)});
+  for(const end of ['pointerup','pointercancel'])handle.addEventListener(end,()=>dragging=false);
+  box.addEventListener('click',e=>{if(e.target!==handle)point(e as PointerEvent)});
+  handle.addEventListener('keydown',e=>{const step={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:15,PageDown:-15}[e.key];if(step)set(angle+step);else if(e.key==='Home')set(0);else if(e.key==='End')set(359);else return;e.preventDefault()});
+  render();
+ }
+}
+customElements.define('hero-circle',HeroCircle);
+</script>

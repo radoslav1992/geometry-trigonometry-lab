@@ -46,3 +46,5 @@ const details={
  'triangle-centers':{seoTitle:'Centroid of a Triangle: Formula, Medians & Examples',description:'The centroid is where a triangle’s three medians meet: G = ((x₁ + x₂ + x₃)/3, (y₁ + y₂ + y₃)/3). It splits each median 2:1. Drag the vertices to explore.',heading:'Triangle medians & the centroid',summary:'The centroid of a triangle is the average of its vertices: G = ((x₁ + x₂ + x₃)/3, (y₁ + y₂ + y₃)/3). It is where the three medians meet, and it divides each median in a 2:1 ratio from the vertex.',calculator:{type:'exploration',slug:'triangle-playground'},related:['polygon-angles','distance-and-midpoint','herons-formula']},
 };
 for(const lesson of lessons)Object.assign(lesson,details[lesson.slug]);
+// How the letters in the formulas of a guide are coloured (see src/lib/notation.mjs).
+export const LETTERS={'pythagorean-theorem':'lengths','law-of-cosines':'sides','law-of-sines':'sides','herons-formula':'lengths','trigonometric-ratios':'trig','area-and-perimeter':'measures','volume-and-surface-area':'measures','distance-and-midpoint':'xy','slope-and-lines':'xy',transformations:'xy'};
