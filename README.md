@@ -23,7 +23,7 @@ A complete static Astro website for visual mathematics. All interactive calculat
 
 `/teachers/` is the classroom hub: how to use the tools in class, a table of 12 activities (topic, tool, grade band, time, Common Core connection, worksheet, answer key, Share to Google Classroom), links to the other printables, Chromebook and no-login notes, student privacy, and a teacher FAQ.
 
-- Each activity is a one-page printable worksheet at `/learn/<lesson>/activity/` with a goal, steps that name the tool's real controls, a blank results table, and 5–7 questions. The activities live in `src/lib/activities.mjs`; tool, guide, and shape pages link their activity from a "For teachers" strip (`ClassroomBar.astro`).
+- Each activity is a one-page printable worksheet at `/learn/<lesson>/activity/` with a goal, steps that name the tool's real controls, a blank results table, and 5–7 questions. The activities live in `src/lib/activities.mjs`; tool, guide, and shape pages link their activity at the top, next to the title (`ToolHead.astro`).
 - Activities are `noindex, follow` and left out of the sitemap: they are blank one-page worksheets of 264–456 words, the same kind of page the Biology Lab keeps out of its index, and the tool and formula guide each one belongs to are the pages that should rank. Teachers reach them from the tool, the guide and the hub.
 - Answer keys at `/teachers/answers/<lesson>/` are linked only from the hub, marked `noindex`, left out of the sitemap (`src/lib/indexing.mjs` holds the rule; the layout and the sitemap filter both read it), and show no ads. Every value in a key is computed by `src/lib/math.mjs` or `explore()` in `src/lib/explorations.mjs`, the same code the tools run, and `tests/activities.test.mjs` checks each answer against those numbers within rounding.
 - Standards: an activity lists a Common Core code only where it clearly applies; Heron's formula and polygon angle sums list none.
@@ -56,9 +56,13 @@ The `.openai/hosting.json` file identifies the separate preview deployment and i
 
 ## Design and content
 
-Warm ivory surfaces, navy typography, teal controls, and yellow/orange accents. A live homepage experiment sits beside a compact introduction; tool and shape cards use geometric SVG previews. Color-coded calculator results, lettered practice answers, explanatory feedback, and a completion ring make progress easier to follow. Responsive desktop/mobile layouts, labeled controls, visible focus indicators, reduced-motion support, and live calculation feedback.
+The look comes from Oliver Byrne's 1847 edition of Euclid: flat colored shapes on white, used as notation. A color always means the same thing, on every page: red is the sine, the opposite side, a height or y; blue is the cosine, the adjacent side, a base or x; yellow with a black outline is the tangent or the area being measured; black is the radius, the hypotenuse or the angle. Shapes stand in for words in formulas, and the same formula always stands next to them as text. In the nets a color marks faces that end up opposite each other.
 
-Google Fonts supplies DM Sans and Manrope; system fonts are fallbacks. Google Analytics (G-9CCD0H600F) measures site usage through the shared page layout. The site shows no ads (see Ads below). Calculator inputs remain on-device. The About page explains calculation rounding, local storage, and external font requests; `/privacy/` is the privacy policy (analytics, local storage, opt-outs).
+`src/lib/notation.mjs` holds the colors, the small shapes and the picture formulas. The large drawings are computed too: `circle-figure.mjs` (unit circle), `diagrams.mjs` (live diagrams), `shape-figure.mjs`, `net-figures.mjs` and `figures.mjs` (lists). Nets are colored on screen only; the sheet that prints is black on white.
+
+Tool pages open with the title, the teacher links and the tool itself; explanations come below it. There are no cards, shadows, tints or gradients: sections are separated by space and a heading in the left four columns. Every control works with the keyboard, focus is always visible, and motion respects the reduced-motion setting.
+
+Jost is served from `public/fonts/` (SIL Open Font License, `OFL.txt`), with a metric-matched Arial as fallback; no request goes to a font service. Google Analytics (G-9CCD0H600F) measures site usage through the shared page layout. The site shows no ads (see Ads below). Calculator inputs remain on-device. The About page explains calculation rounding, local storage, and the fonts; `/privacy/` is the privacy policy (analytics, local storage, opt-outs).
 
 ## Ads
 
@@ -70,7 +74,7 @@ Cookie consent: `src/components/ConsentDefaults.astro` runs in `<head>` before t
 
 ## Search metadata
 
-Every page has a canonical URL on `https://geometrylab.net`, a search-focused title and description, and JSON-LD: `WebApplication` for tools and shape pages, `Article`/`LearningResource` for formula guides, `LearningResource` with Common Core alignments for classroom activities, `CollectionPage` for hubs, `AboutPage` and `WebPage` for the About and privacy pages, and `WebSite` on the homepage. `Breadcrumbs.astro` renders the visible trail with matching `BreadcrumbList` data, and `Faq.astro` emits `FAQPage` data for the questions shown on the same page. Lesson titles and descriptions live in `src/lib/lessons.mjs`, shape copy in `src/lib/shape-facts.mjs`, and explorer copy in `toolSeo` in `src/lib/explorations.mjs`; `tests/content.test.mjs` keeps them within snippet length and unique, and checks the wording that Search Console queries ask for (for example “properties” and “formulas” in shape titles, “rules” in the transformations guide, “sandbox” on the triangle sandbox). A lesson can set `h1` to give the page a longer heading than the short `heading` used in links and breadcrumbs, and `tools` to link extra tools; a `toolSeo` entry can set `h1` and `intro` in the same way. The unit circle page leads with the labeled chart (`/unit-circle-chart.svg`) and a text table of sin, cos and tan, followed by the interactive circle; the transformations guide shows the coordinate-rules table directly under its introduction.
+Every page has a canonical URL on `https://geometrylab.net`, a search-focused title and description, and JSON-LD: `WebApplication` for tools and shape pages, `Article`/`LearningResource` for formula guides, `LearningResource` with Common Core alignments for classroom activities, `CollectionPage` for hubs, `AboutPage` and `WebPage` for the About and privacy pages, and `WebSite` on the homepage. `Breadcrumbs.astro` renders the visible trail with matching `BreadcrumbList` data, and `Faq.astro` emits `FAQPage` data for the questions shown on the same page. Lesson titles and descriptions live in `src/lib/lessons.mjs`, shape copy in `src/lib/shape-facts.mjs`, and explorer copy in `toolSeo` in `src/lib/explorations.mjs`; `tests/content.test.mjs` keeps them within snippet length and unique, and checks the wording that Search Console queries ask for (for example “properties” and “formulas” in shape titles, “rules” in the transformations guide, “sandbox” on the triangle sandbox). A lesson can set `h1` to give the page a longer heading than the short `heading` used in links and breadcrumbs, and `tools` to link extra tools; a `toolSeo` entry can set `h1` and `intro` in the same way. The unit circle page opens with the interactive circle, followed by the labeled chart (`/unit-circle-chart.svg`) and a text table of sin, cos and tan; the transformations guide shows the coordinate-rules table directly under its introduction.
 
 ### Indexing and the built-site test
 
@@ -83,9 +87,8 @@ Every page has a canonical URL on `https://geometrylab.net`, a search-focused ti
 - `src/lib/math.mjs`: independently tested math functions.
 - `src/components`: Astro markup and progressively enhanced custom elements.
 - `src/pages`: prerendered routes and reference pages.
-- `src/styles/global.css`: shared layout primitives and A4 print styles.
-- `src/styles/studio.css`: the shared visual theme, responsive layouts, and practice states.
-- `src/components/DiagramThumb.astro`: reusable geometric previews for tools, shapes, and lessons.
+- `src/styles/global.css`: colors, type, the page grid, shared components and the A4 print styles.
+- `src/lib/notation.mjs` and the `*-figure(s).mjs` files: the color notation and every drawing.
 - `src/lib/nets.mjs`: printable net generator shared by the live tool, the prerendered previews, the net pages, and the SVG downloads. Polyhedra are 3D meshes unfolded along a tree of fold edges, so each face is true size and joined along a real edge; every remaining (cut) edge gets one glue tab, placed where it covers no face. The cylinder is a rectangle 2πr wide with two circles; the cone is a sector of angle 360° × r ÷ slant height with a circle. `netDetails()` lists the pieces and the surface-area working shown on the net pages.
 - `src/lib/net-pages.mjs`: titles, descriptions, folding steps, and links for the net pages; `src/components/NetLab.astro` is the net builder used by the hub and by every net page (`src/pages/printable-nets/[slug].astro`).
 - `src/lib/ads.mjs`, `src/components/AdSlot.astro` and `src/components/AdUnit.astro`: the ad switch (off: no unit keys), the slot that renders nothing while it is off, and the unit with its loader.
@@ -96,7 +99,7 @@ Every page has a canonical URL on `https://geometrylab.net`, a search-focused ti
 - `tests/content.test.mjs`: worked-example answers, transformation rules, unit circle values, nets, composite areas, and search metadata.
 - `tests/nets.test.mjs`: net geometry: total net area equals the solid’s surface area, meshes are closed solids with the stated faces, edges and vertices, faces unfold congruent and without overlap, one tab per cut edge, the cone sector angle and arc length, the cylinder’s 2πr rectangle, page fit, and the net pages’ copy.
 
-For printables, use A4 paper at 100% scale, disable browser headers/footers, and verify the 20 mm reference line. The pyramid input is face slant height, not vertical height, and the cone input is slant height along its side. The print styles in `studio.css` fix the net drawing at 190 mm wide so page padding cannot shrink it.
+For printables, use A4 paper at 100% scale, disable browser headers/footers, and verify the 20 mm reference line. The pyramid input is face slant height, not vertical height, and the cone input is slant height along its side. The print styles in `global.css` fix the net drawing at 190 mm wide so page padding cannot shrink it.
 
 ## Repository initialization
 

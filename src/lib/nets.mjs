@@ -163,9 +163,9 @@ export function netGeometry(shape,vals,{tabs=true}={}){
  return{...net,box:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
 }
 export const partArea=part=>part.kind==='circle'?Math.PI*part.r**2:part.kind==='sector'?part.r**2*(part.a1-part.a0)/2:Math.abs(part.pts.reduce((sum,p,i)=>{const q=part.pts[(i+1)%part.pts.length];return sum+p[0]*q[1]-p[1]*q[0]},0))/2;
-const centre=part=>part.kind==='polygon'?[0,1].map(i=>part.pts.reduce((sum,p)=>sum+p[i],0)/part.pts.length):part.kind==='sector'?[part.c[0]+0.62*part.r*Math.cos((part.a0+part.a1)/2),part.c[1]+0.62*part.r*Math.sin((part.a0+part.a1)/2)]:part.c;
+export const centre=part=>part.kind==='polygon'?[0,1].map(i=>part.pts.reduce((sum,p)=>sum+p[i],0)/part.pts.length):part.kind==='sector'?[part.c[0]+0.62*part.r*Math.cos((part.a0+part.a1)/2),part.c[1]+0.62*part.r*Math.sin((part.a0+part.a1)/2)]:part.c;
 // Width available for a face label at its centre, so names are left off faces too small to hold them.
-const room=part=>{if(part.kind==='circle')return 2*part.r;if(part.kind==='sector')return 1.24*part.r*Math.sin(Math.min(Math.PI,part.a1-part.a0)/2);const xs=part.pts.map(p=>p[0]),ys=part.pts.map(p=>p[1]);return Math.max(...ys)-Math.min(...ys)<5?0:(Math.max(...xs)-Math.min(...xs))*(part.pts.length===3?0.55:1)};
+export const room=part=>{if(part.kind==='circle')return 2*part.r;if(part.kind==='sector')return 1.24*part.r*Math.sin(Math.min(Math.PI,part.a1-part.a0)/2);const xs=part.pts.map(p=>p[0]),ys=part.pts.map(p=>p[1]);return Math.max(...ys)-Math.min(...ys)<5?0:(Math.max(...xs)-Math.min(...xs))*(part.pts.length===3?0.55:1)};
 const path=pts=>pts.map((p,i)=>`${i?'L':'M'} ${num(p[0])} ${num(p[1])}`).join(' ');
 export function netSvg(shape,vals,{tabs=true,labels=true}={}){
  const net=check(shape,vals),g=netGeometry(shape,vals,{tabs}),[minX,minY,maxX,maxY]=g.box;

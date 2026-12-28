@@ -1,7 +1,15 @@
 ---
-import DiagramThumb from './DiagramThumb.astro';
+// The tools on the home page: each tool is shown by its own figure, the first one at double size.
 import {catalog} from '../lib/catalog.mjs';
-const featured=['/tools/triangle-playground/','/triangle-solver/','/tools/trig-graphs/','/shapes/','/tools/transformations/','/worksheets/','/tools/law-of-cosines-calculator/','/tools/law-of-sines-calculator/','/tools/herons-formula-calculator/'];
-const tools=featured.map(href=>catalog.find(t=>t.href===href)).map(t=>({...t,text:t.description,color:t.category==='Trigonometry'?'blue':t.category==='Practice'?'peach':''}));
+import {figure} from '../lib/figures.mjs';
+const featured=['/tools/transformations/','/triangle-solver/','/tools/trig-graphs/','/tools/law-of-cosines-calculator/','/tools/law-of-sines-calculator/','/tools/triangle-playground/','/tools/herons-formula-calculator/','/shapes/','/worksheets/'];
+const tools=featured.map(href=>catalog.find(t=>t.href===href));
 ---
-<div class="tool-grid">{tools.map(t=><a class="tool-card" data-category={t.category} href={t.href}><div class="card-top"><span class="badge">{t.category}</span><span class="card-arrow" aria-hidden="true">↗</span></div><div class="card-diagram"><DiagramThumb kind={t.href}/></div><h3>{t.title}</h3><p>{t.text}</p><div class="card-meta"><span>{t.meta}</span><span>Free tool</span></div></a>)}</div>
+<ul class="figures tools">{tools.map(t=><li><a href={t.href}><Fragment set:html={figure(t.href)}/><h3>{t.title}</h3><p>{t.description}</p></a></li>)}</ul>
+<style>
+  .tools>li:first-child{grid-column:span 2}
+  .tools>li:first-child :global(.figure){max-width:none}
+  .tools>li:first-child h3{font-size:clamp(26px,2.5vw,34px);letter-spacing:-.012em}
+  .tools>li:first-child p{font-size:clamp(18px,1.5vw,20px);max-width:26em}
+  @media(min-width:821px){.tools>li:first-child{grid-row:span 2}}
+</style>

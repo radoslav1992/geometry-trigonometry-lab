@@ -1,0 +1,11 @@
+---
+// The top of every tool, guide, shape and net page: where you are, the title, and what a teacher needs
+// (share to Google Classroom, print the activity) on one compact band, so the tool starts right below it.
+import Breadcrumbs from './Breadcrumbs.astro';
+import ClassroomShare from './ClassroomShare.astro';
+interface Props { crumbs: [string, string][]; activities?: { lesson: string; title: string }[] }
+const { crumbs, activities = [] } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const short = (title: string) => title.replace(/ Worksheet.*$/, '');
+---
+<header class="tool-head"><Breadcrumbs items={crumbs}/><div class="tool-title"><slot/></div><aside class="for-teachers no-print" aria-label="For teachers">{activities.length===1&&<a href={`/learn/${activities[0].lesson}/activity/`}>Printable activity</a>}{activities.length>1&&<span>Printable activities: {activities.map((a,i)=><>{i>0&&', '}<a href={`/learn/${a.lesson}/activity/`}>{short(a.title)}</a></>)}</span>}<a href="/teachers/">All classroom activities</a><ClassroomShare url={url}/></aside></header>

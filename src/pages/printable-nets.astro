@@ -1,10 +1,40 @@
 ---
 import AdSlot from '../components/AdSlot.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ToolHead from '../components/ToolHead.astro';
 import Faq from '../components/Faq.astro';
 import NetLab from '../components/NetLab.astro';
 import {faqs} from '../lib/faqs.mjs';
 import {NETS,netCounts} from '../lib/nets.mjs';
+import {netFigureSvg} from '../lib/net-figures.mjs';
+import {activityFor} from '../lib/activities.mjs';
 import Layout from '../layouts/Layout.astro';
+// "6 faces · 12 edges · 8 vertices" as a sentence.
+const sentence=counts=>{const parts=counts.split(' · ');return`${parts.slice(0,-1).join(', ')} and ${parts.at(-1)}.`};
 ---
-<Layout title="Printable Nets of 3D Shapes: Cube, Prism & Pyramid (Free)" headline="Printable nets of 3D shapes" section="Printables" description="Free printable nets of 3D shapes: cube, rectangular and triangular prism, pyramid, cylinder, cone and more. Set the size and glue tabs, then print at 100%."><Breadcrumbs items={[['Printables','/printable-nets/']]}/><div class="intro"><div><div class="eyebrow">A hands-on kind of geometry · from a flat page to a solid idea</div><h1>Printable nets of 3D shapes: cube, rectangular prism &amp; square pyramid</h1><p>Free to print for class or home, with no account needed. Choose a cube, rectangular prism, triangular or hexagonal prism, square pyramid, tetrahedron, octahedron, cylinder, or cone net, set its size in millimeters, then print, cut, and fold. Every net has dashed fold lines, labeled faces, and optional glue tabs.</p></div></div><section class="no-print" aria-labelledby="net-gallery-heading"><h2 id="net-gallery-heading">Choose a 3D shape net to print</h2><div class="net-gallery">{Object.entries(NETS).map(([shape,net])=><article class="net-card"><a href={`/printable-nets/${net.slug}/`}><img src={`/nets/${net.file}.svg`} width="190" height="250" loading="lazy" alt={`Printable ${net.title.toLowerCase()} net with labeled faces, dashed fold lines, and glue tabs`}/></a><h3><a href={`/printable-nets/${net.slug}/`}>{net.title} net</a></h3><p><strong>{netCounts(shape)}.</strong> {net.text}</p><div class="net-actions"><a href={`/printable-nets/${net.slug}/`}>Folding steps &amp; surface area</a><a href="#net-lab" data-pick={shape}>Customize the size</a><a href={`/nets/${net.file}.svg`} download={`geometry-lab-${net.file}.svg`}>Download SVG</a></div></article>)}</div></section><AdSlot type="rectangle"/><NetLab/><div class="explanation"><h2>Cut, fold, connect.</h2><ol><li>Cut along the solid outline, including any glue tabs.</li><li>Fold inward along each dashed line.</li><li>Apply glue to the tabs and bring neighboring faces together.</li></ol><p>For the pyramid, “slant height” is the altitude of a triangular face. It must be greater than half the base width to create a non-flat pyramid. For the cone, slant height is measured along the side and must be greater than the radius. Each net’s own page lists its pieces, folding steps, and the surface area worked out from the net.</p></div><noscript>Enable JavaScript to change the size or tabs. The cube net above prints at 30 mm, and each net in the gallery can be downloaded as an SVG.</noscript><div class="no-print"><div class="related"><a href="/shapes/cuboid/">Rectangular prism formulas ↗</a><a href="/learn/volume-and-surface-area/">Volume & surface area ↗</a><a href="/volume-calculator/">Volume calculator ↗</a></div><Faq items={faqs['printable-nets']} title="Printable nets: common questions"/></div></Layout>
+<Layout title="Printable Nets of 3D Shapes: Cube, Prism & Pyramid (Free)" headline="Printable nets of 3D shapes" section="Printables" description="Free printable nets of 3D shapes: cube, rectangular and triangular prism, pyramid, cylinder, cone and more. Set the size and glue tabs, then print at 100%."><ToolHead crumbs={[['Printables','/printable-nets/']]} activities={[activityFor('volume-and-surface-area')]}><h1>Printable nets of 3D shapes: cube, rectangular prism &amp; square pyramid</h1></ToolHead>
+<section class="gallery no-print" aria-labelledby="net-gallery-heading"><h2 id="net-gallery-heading">Choose a 3D shape net to print</h2><ul class="nets">{Object.entries(NETS).map(([shape,net])=><li><a class="cut" href={`/printable-nets/${net.slug}/`} tabindex="-1" aria-hidden="true"><Fragment set:html={netFigureSvg(shape,undefined,{scale:2.05})}/></a><div class="about-net"><a class="sheet" href={`/printable-nets/${net.slug}/`} tabindex="-1"><img src={`/nets/${net.file}.svg`} width="190" height="250" loading="lazy" alt={`Printable ${net.title.toLowerCase()} net with labeled faces, dashed fold lines, and glue tabs`}/></a><div><h3><a href={`/printable-nets/${net.slug}/`}>{net.title} net</a></h3><p>{sentence(netCounts(shape))} {net.text}</p><div class="net-actions"><a href={`/printable-nets/${net.slug}/`}>Folding steps &amp; surface area</a><a href="#net-lab" data-pick={shape}>Customize the size</a><a href={`/nets/${net.file}.svg`} download={`geometry-lab-${net.file}.svg`}>Download SVG</a></div></div></div></li>)}</ul></section>
+<section class="plate no-print"><h2>Free to print, for class or home</h2><div><p>Free to print for class or home, with no account needed. Choose a cube, rectangular prism, triangular or hexagonal prism, square pyramid, tetrahedron, octahedron, cylinder, or cone net, set its size in millimeters, then print, cut, and fold. Every net has dashed fold lines, labeled faces, and optional glue tabs.</p><p>The small sheet next to each name is what your printer gets: black lines on white, at true size. The colored cut-outs are all drawn to one scale.</p></div></section>
+<AdSlot type="rectangle"/>
+<section class="builder"><h2 class="no-print">Set the size and print</h2><NetLab/></section>
+<section class="plate no-print"><h2>Cut, fold, connect</h2><div><ol class="steps"><li>Cut along the solid outline, including any glue tabs.</li><li>Fold inward along each dashed line.</li><li>Apply glue to the tabs and bring neighboring faces together.</li></ol><p>For the pyramid, “slant height” is the altitude of a triangular face. It must be greater than half the base width to create a non-flat pyramid. For the cone, slant height is measured along the side and must be greater than the radius. Each net’s own page lists its pieces, folding steps, and the surface area worked out from the net.</p></div></section><noscript>Enable JavaScript to change the size or tabs. The cube net above prints at 30 mm, and each net in the gallery can be downloaded as an SVG.</noscript>
+<section class="plate no-print"><h2>Keep going</h2><ul class="links"><li><a href="/shapes/cuboid/">Rectangular prism formulas</a></li><li><a href="/learn/volume-and-surface-area/">Volume & surface area</a></li><li><a href="/volume-calculator/">Volume calculator</a></li></ul></section><Faq items={faqs['printable-nets']} title="Printable nets: common questions"/></Layout>
+<style>
+  .gallery{margin-top:10px}
+  .gallery h2{font-size:22px;font-weight:500}
+  .nets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px var(--gap);margin-top:16px;padding:0;list-style:none}
+  .nets>li{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:24px;margin:0;max-width:none}
+  .nets .cut{margin-bottom:0}
+  .cut{align-self:end}
+  .cut :global(svg){max-width:100%;height:auto}
+  .about-net{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px}
+  .sheet img{display:block;width:72px;height:auto;border:2px solid #000}
+  .nets h3{font-size:23px}
+  .nets h3 a{text-decoration:none}
+  .nets h3 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.18em}
+  .nets p{margin-top:4px;font-size:17px;line-height:1.4}
+  .net-actions{display:grid;margin-top:8px;font-size:17px;font-weight:500}
+  .net-actions a{padding:5px 0}
+  .builder{margin-top:var(--section)}
+  @media(max-width:1000px){.nets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:620px){.nets{grid-template-columns:minmax(0,1fr)}}
+</style>

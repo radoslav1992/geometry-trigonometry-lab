@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import '../styles/studio.css';
 import { learningApps, currentApp } from '../lib/learning-apps.mjs';
 import AdSlot from '../components/AdSlot.astro';
 import AdFree from '../components/AdFree.astro';
@@ -8,11 +7,14 @@ import { anyAds } from '../lib/ads.mjs';
 import ConsentDefaults from '../components/ConsentDefaults.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import { isIndexable } from '../lib/indexing.mjs';
+import { glyph } from '../lib/notation.mjs';
 const { title = 'Geometry & Trigonometry Lab', description = 'Free visual geometry tools: solve triangles, explore the unit circle, calculate area and volume, and practice with instant explanations.', section='Explore', schemaType='WebApplication', headline=title, noindex=!isIndexable(Astro.url.pathname), ads=true, schema: pageSchema } = Astro.props;
-const activeSection = ['Triangle solver','Unit circle','Area & volume'].includes(section)?'Tools':section;
+const activeSection = Astro.url.pathname==='/worksheets/'?'Worksheets':['Triangle solver','Unit circle','Area & volume'].includes(section)?'Tools':section;
 const url = new URL(Astro.url.pathname, Astro.site);
 const sisterApps = learningApps.filter(app => app.id !== currentApp && app.url);
-const nav=[['Explore','/'],['Tools','/tools/'],['Shapes','/shapes/'],['Practice','/practice/'],['Printables','/printable-nets/'],['Learn','/learn/'],['Teachers','/teachers/']];
+const nav=[['Explore','/'],['Tools','/tools/'],['Shapes','/shapes/'],['Practice','/practice/'],['Printables','/printable-nets/'],['Learn','/learn/'],['Teachers','/teachers/'],['Worksheets','/worksheets/']];
+// How to read the colours, repeated at the foot of every page.
+const key=[['sin','Red','sine, opposite side, height, y'],['cos','Blue','cosine, adjacent side, base, x'],['tan','Yellow','tangent, or the area being measured'],['rad','Black','radius, hypotenuse, the angle θ']];
 const brand='Geometry Lab';
 // Append the brand only while the whole tag stays within typical search-snippet width.
 const pageTitle=title==='Geometry & Trigonometry Lab'||title.includes(brand)||title.length+brand.length+3>60?title:`${title} | ${brand}`;
@@ -34,10 +36,12 @@ const website={'@context':'https://schema.org','@type':'WebSite',name:brand,alte
   <title>{pageTitle}</title>
   <meta name="description" content={description}/><link rel="canonical" href={url}/>
   <meta name="robots" content={noindex?'noindex,follow':'index,follow,max-image-preview:large'}/>
-  <meta name="theme-color" content="#fffaf1"/><meta property="og:site_name" content={brand}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:type" content={schemaType==='Article'?'article':'website'}/><meta property="og:url" content={url}/><meta property="og:locale" content="en_US"/>
+  <meta name="theme-color" content="#ffffff"/><meta property="og:site_name" content={brand}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:type" content={schemaType==='Article'?'article':'website'}/><meta property="og:url" content={url}/><meta property="og:locale" content="en_US"/>
   <meta property="og:image" content={ogImage}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Geometry Lab: free interactive geometry and trigonometry tools"/>
   <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={ogImage}/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="preload" href="/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin/>
+  <script is:inline>document.documentElement.classList.add('js')</script>
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   {Astro.url.pathname==='/'&&<script type="application/ld+json" set:html={JSON.stringify(website)} />}
   <!-- Google tag (gtag.js) -->
@@ -52,10 +56,17 @@ const website={'@context':'https://schema.org','@type':'WebSite',name:brand,alte
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header"><a href="/" class="brand" aria-label="Geometry Lab home"><img src="/favicon.svg" width="37" height="37" alt=""/><span>geometry<span class="brand-light">lab</span><small>A PLACE FOR THINGS TO CLICK.</small></span></a><nav aria-label="Main navigation">{nav.map(([label,href])=><a href={href} class:list={{active:activeSection===label}} aria-current={activeSection===label?'page':undefined}>{label}</a>)}</nav><a href="/worksheets/" class="header-learn">Worksheets <span aria-hidden="true">↗</span></a></header>
+  <header class="site-header"><a href="/" class="brand" aria-label="Geometry Lab home"><img src="/favicon.svg" width="38" height="38" alt=""/>Geometry Lab</a><button type="button" class="menu-button" aria-expanded="false" aria-controls="site-nav">Menu</button><div class="site-nav" id="site-nav"><nav aria-label="Main navigation">{nav.map(([label,href])=><a href={href} aria-current={activeSection===label&&(label!=='Explore'||Astro.url.pathname==='/')?'page':undefined}>{label}</a>)}</nav></div></header>
   <main id="main"><slot/></main>
   {ads&&<AdSlot type="leaderboard"/>}
-  <footer class="site-footer"><a href="/" class="footer-brand">geometry<span class="brand-light">lab</span></a><p>A little curiosity. A clearer picture.</p><div><a href="/learn/">Formula reference</a><a href="/teachers/">For teachers</a><a href="/about/">About this lab</a><a href="/#learning-apps">Explore our learning apps</a><a href="mailto:info@geometrylab.net">info@geometrylab.net</a><a href="/privacy/">Privacy policy</a><button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button></div><nav class="footer-apps" aria-label="More free learning apps"><strong>More free learning apps</strong>{sisterApps.map(app=><a href={app.url+'/'}>{app.name}</a>)}</nav><span>Free to explore. No account needed.</span></footer>
+  <footer class="site-footer"><h2>How to read the colors</h2><ul class="footer-key">{key.map(([shape,color,meaning])=><li><Fragment set:html={glyph(shape)}/><strong>{color}</strong>{meaning}</li>)}</ul><div class="footer-links"><a href="/learn/">Formula reference</a><a href="/teachers/">For teachers</a><a href="/about/">About this lab</a><a href="/#learning-apps">Explore our learning apps</a><a href="mailto:info@geometrylab.net">info@geometrylab.net</a><a href="/privacy/">Privacy policy</a><button type="button" data-cookie-settings>Cookie settings</button></div><nav class="footer-links footer-apps" aria-label="More free learning apps"><strong>More free learning apps</strong>{sisterApps.map(app=><a href={app.url+'/'}>{app.name}</a>)}</nav><p>Free to use. No account needed.</p></footer>
   <ConsentBanner ads={anyAds}/>
+  <script>
+    const menu=document.querySelector('.menu-button')!,nav=document.querySelector('.site-nav')!;
+    menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('open'))));
+    // A table that is wider than a small screen scrolls sideways; the arrow keys can only do that when it takes focus.
+    const tables=document.querySelectorAll<HTMLElement>('.table-wrap'),focusable=()=>tables.forEach(t=>{if(t.scrollWidth>t.clientWidth+1)t.tabIndex=0;else t.removeAttribute('tabindex')});
+    focusable();addEventListener('resize',focusable);
+  </script>
 </body>
 </html>
